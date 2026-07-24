@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>use.ai - Grok Style Chat</title>
+    <title>use.ai — AI Workspace</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
 
         * {
             margin: 0;
@@ -14,659 +14,893 @@
         }
 
         :root {
-            --accent: #0f766e;
-            --accent-light: #14b8a6;
-            --bg-dark: #0a0a0a;
-            --bg-darker: #050505;
-            --bg-card: #1a1a1a;
-            --text-primary: #ffffff;
-            --text-secondary: #a1a1a1;
-            --border: #262626;
+            --accent: #4f7cff;
+            --accent-2: #7aa2ff;
+            --accent-soft: rgba(79, 124, 255, 0.16);
+            --ink: #0d1b3d;
+            --ink-soft: #45527a;
+            --ink-faint: #8a94b0;
+            --glass: rgba(255, 255, 255, 0.55);
+            --glass-strong: rgba(255, 255, 255, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --panel-shadow: 0 24px 60px -24px rgba(20, 44, 110, 0.45);
+            --radius: 22px;
+        }
+
+        html, body {
+            height: 100%;
         }
 
         body {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--ink);
             height: 100vh;
             overflow: hidden;
+            position: relative;
+            background:
+                radial-gradient(1100px 700px at 18% 8%, #a9c6ff 0%, rgba(169, 198, 255, 0) 55%),
+                radial-gradient(900px 620px at 88% 12%, #c9dbff 0%, rgba(201, 219, 255, 0) 60%),
+                radial-gradient(1000px 780px at 78% 96%, #bcd0ff 0%, rgba(188, 208, 255, 0) 60%),
+                linear-gradient(150deg, #5f86d6 0%, #3f63b8 46%, #33508f 100%);
+        }
+
+        /* soft floating light fields */
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before {
+            width: 420px;
+            height: 420px;
+            top: -120px;
+            left: 8%;
+            background: rgba(255, 255, 255, 0.35);
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            width: 380px;
+            height: 380px;
+            bottom: -140px;
+            right: 12%;
+            background: rgba(122, 162, 255, 0.4);
+            animation: drift 22s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes drift {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(40px, 30px, 0); }
         }
 
         .app {
+            position: relative;
+            z-index: 1;
             display: flex;
             height: 100vh;
-            background: linear-gradient(135deg, var(--bg-darker) 0%, var(--bg-dark) 100%);
+            padding: 14px;
+            gap: 14px;
         }
 
-        /* Sidebar */
-        .sidebar {
-            width: 280px;
-            background: var(--bg-darker);
-            border-right: 1px solid var(--border);
+        /* Icon rail */
+        .rail {
+            width: 68px;
+            flex-shrink: 0;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            box-shadow: var(--panel-shadow);
             display: flex;
             flex-direction: column;
-            padding: 24px 16px;
-            gap: 16px;
-        }
-
-        .logo {
-            font-size: 28px;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--accent-light), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            display: flex;
             align-items: center;
             gap: 8px;
-            margin-bottom: 8px;
+            padding: 16px 10px;
         }
 
-        .new-btn {
-            width: 100%;
-            padding: 12px 16px;
-            background: var(--accent);
-            color: white;
+        .rail-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(140deg, var(--accent-2), var(--accent));
+            box-shadow: 0 10px 22px -8px rgba(79, 124, 255, 0.8);
+            margin-bottom: 10px;
+        }
+
+        .rail-btn {
+            width: 44px;
+            height: 44px;
             border: none;
-            border-radius: 8px;
+            background: transparent;
+            border-radius: 14px;
+            color: var(--ink-soft);
             cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: all 0.2s;
+            display: grid;
+            place-items: center;
+            transition: all 0.2s ease;
         }
 
-        .new-btn:hover {
-            background: var(--accent-light);
+        .rail-btn:hover {
+            background: rgba(255, 255, 255, 0.65);
+            color: var(--accent);
             transform: translateY(-1px);
         }
 
-        /* Main */
-        .chat-container {
+        .rail-btn.active {
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .rail-spacer { flex: 1; }
+
+        .rail-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            background: linear-gradient(140deg, #6d8bff, #3f63b8);
+            display: grid;
+            place-items: center;
+            transition: transform 0.2s ease;
+        }
+
+        .rail-avatar:hover { transform: scale(1.05); }
+
+        /* Main workspace panel */
+        .workspace {
             flex: 1;
+            min-width: 0;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            backdrop-filter: blur(26px) saturate(150%);
+            -webkit-backdrop-filter: blur(26px) saturate(150%);
+            box-shadow: var(--panel-shadow);
             display: flex;
             flex-direction: column;
-            background: var(--bg-dark);
+            overflow: hidden;
+            position: relative;
         }
 
-        .header {
-            padding: 16px 24px;
-            border-bottom: 1px solid var(--border);
+        .topbar {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
+            padding: 16px 22px;
+            gap: 12px;
         }
 
-        .header h2 {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        .user-info {
+        .topbar-title {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 10px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--ink);
         }
 
-        .user-email {
+        .badge {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            background: var(--accent-soft);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             font-size: 13px;
-            color: var(--text-secondary);
+            color: var(--ink-soft);
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--glass-border);
+            padding: 6px 12px;
+            border-radius: 999px;
+            max-width: 220px;
         }
 
-        .logout-btn {
-            padding: 8px 16px;
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            border-radius: 6px;
+        .user-chip span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ghost-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--glass-border);
+            color: var(--ink);
+            border-radius: 999px;
             cursor: pointer;
-            font-size: 12px;
-            transition: all 0.2s;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
         }
 
-        .logout-btn:hover {
-            border-color: var(--accent-light);
-            color: var(--accent-light);
+        .ghost-btn:hover {
+            background: #fff;
+            color: var(--accent);
         }
 
-        /* Hero */
+        /* Scrollable content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 22px 0;
+            scroll-behavior: smooth;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content::-webkit-scrollbar { width: 8px; }
+        .content::-webkit-scrollbar-track { background: transparent; }
+        .content::-webkit-scrollbar-thumb {
+            background: rgba(79, 124, 255, 0.3);
+            border-radius: 999px;
+        }
+
+        /* Hero / empty state */
         .hero {
             flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 40px 20px;
             text-align: center;
-        }
-
-        .hero-icon {
-            font-size: 64px;
-            margin-bottom: 24px;
-            filter: drop-shadow(0 0 20px rgba(20, 184, 166, 0.3));
+            gap: 26px;
+            padding: 24px 0 12px;
         }
 
         .hero-title {
-            font-size: 40px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(26px, 4vw, 38px);
             font-weight: 700;
-            margin-bottom: 12px;
-            background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            text-wrap: balance;
+        }
+
+        .hero-title .accent {
+            background: linear-gradient(120deg, var(--accent), var(--accent-2));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
-        .hero-subtitle {
-            font-size: 16px;
-            color: var(--text-secondary);
-            margin-bottom: 32px;
-            max-width: 500px;
-        }
-
-        .example-grid {
+        .suggestions {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            max-width: 600px;
-            margin-bottom: 32px;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            width: 100%;
+            max-width: 760px;
         }
 
-        .example-btn {
-            padding: 12px 16px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-primary);
+        .suggest-card {
+            text-align: left;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 16px;
             cursor: pointer;
-            font-size: 12px;
-            transition: all 0.3s;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 132px;
         }
 
-        .example-btn:hover {
-            border-color: var(--accent-light);
-            background: rgba(20, 184, 166, 0.1);
-            transform: translateY(-2px);
+        .suggest-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 36px -18px rgba(20, 44, 110, 0.55);
+            border-color: rgba(79, 124, 255, 0.4);
+        }
+
+        .suggest-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .suggest-text {
+            font-size: 14px;
+            line-height: 1.45;
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        .suggest-cta {
+            margin-top: auto;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         /* Messages */
-        .messages-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 24px;
+        .messages {
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            scroll-behavior: smooth;
-        }
-
-        .messages-area::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .messages-area::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        .messages-area::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 4px;
-        }
-
-        .messages-area::-webkit-scrollbar-thumb:hover {
-            background: var(--text-secondary);
+            gap: 18px;
+            padding: 16px 0 8px;
         }
 
         .message-group {
             display: flex;
             gap: 12px;
-            animation: slideIn 0.3s ease-out;
+            animation: rise 0.35s ease-out;
+            max-width: 820px;
+            width: 100%;
         }
 
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .message-group.user {
-            justify-content: flex-end;
+            margin-left: auto;
+            flex-direction: row-reverse;
         }
 
         .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
             flex-shrink: 0;
-            background: var(--bg-card);
+            display: grid;
+            place-items: center;
+            color: #fff;
         }
 
         .message-group.assistant .avatar {
-            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            background: linear-gradient(140deg, var(--accent-2), var(--accent));
         }
 
+        .message-group.user .avatar {
+            background: linear-gradient(140deg, #6d8bff, #33508f);
+        }
+
+        .bubble-wrap {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .message-group.user .bubble-wrap { align-items: flex-end; }
+
         .message-content {
-            max-width: 70%;
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 13px 16px;
+            border-radius: 16px;
             line-height: 1.6;
-            word-wrap: break-word;
             white-space: pre-wrap;
-            font-size: 14px;
+            word-wrap: break-word;
             overflow-wrap: break-word;
+            font-size: 14px;
+            max-width: 640px;
         }
 
         .message-group.assistant .message-content {
-            background: var(--bg-card);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            color: var(--ink);
+            border-top-left-radius: 6px;
         }
 
         .message-group.user .message-content {
-            background: var(--accent);
-            color: white;
+            background: linear-gradient(135deg, var(--accent), #3f63b8);
+            color: #fff;
+            border-top-right-radius: 6px;
         }
 
         .message-meta {
-            font-size: 12px;
-            color: var(--text-secondary);
-            margin-top: 6px;
+            font-size: 11px;
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            gap: 5px;
         }
 
         .sources-btn {
-            margin-top: 8px;
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             padding: 6px 12px;
-            background: rgba(20, 184, 166, 0.1);
-            color: var(--accent-light);
-            border: 1px solid var(--accent);
-            border-radius: 6px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(79, 124, 255, 0.35);
+            border-radius: 999px;
             cursor: pointer;
             font-size: 12px;
-            font-weight: 500;
-            transition: all 0.2s;
+            font-weight: 600;
+            transition: all 0.2s ease;
         }
 
         .sources-btn:hover {
             background: var(--accent);
-            color: white;
+            color: #fff;
         }
 
-        /* Loading */
-        .loading-dots {
-            display: flex;
-            gap: 6px;
-        }
-
+        .loading-dots { display: flex; gap: 6px; padding: 2px 0; }
         .loading-dots span {
-            width: 8px;
-            height: 8px;
+            width: 8px; height: 8px;
             border-radius: 50%;
-            background: var(--accent-light);
-            animation: pulse 1.4s infinite;
+            background: var(--accent);
+            animation: blink 1.4s infinite;
+        }
+        .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink {
+            0%, 100% { opacity: 0.25; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-2px); }
         }
 
-        .loading-dots span:nth-child(2) {
-            animation-delay: 0.2s;
+        /* Composer */
+        .composer-dock {
+            padding: 14px 22px 20px;
         }
 
-        .loading-dots span:nth-child(3) {
-            animation-delay: 0.4s;
+        .composer {
+            max-width: 860px;
+            margin: 0 auto;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 18px 40px -20px rgba(20, 44, 110, 0.5);
+            padding: 12px 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 0.3; }
-            50% { opacity: 1; }
+        .composer:focus-within {
+            border-color: rgba(79, 124, 255, 0.55);
+            box-shadow: 0 0 0 4px var(--accent-soft), 0 18px 40px -20px rgba(20, 44, 110, 0.5);
         }
 
-        /* Input */
-        .input-area {
-            padding: 20px 24px;
-            border-top: 1px solid var(--border);
-            background: var(--bg-dark);
+        .composer textarea {
+            width: 100%;
+            border: none;
+            background: transparent;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            font-size: 15px;
+            color: var(--ink);
+            line-height: 1.5;
+            max-height: 140px;
+            min-height: 26px;
+            padding: 6px 4px;
         }
 
-        .model-selector {
+        .composer textarea::placeholder { color: var(--ink-faint); }
+
+        .composer-tools {
             display: flex;
-            gap: 12px;
             align-items: center;
-            margin-bottom: 12px;
+            gap: 8px;
+            margin-top: 6px;
         }
 
-        .model-selector label {
-            font-size: 12px;
-            color: var(--text-secondary);
+        .tool-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.55);
+            color: var(--ink-soft);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .tool-btn:hover { color: var(--accent); background: #fff; }
+
+        .model-select {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px;
+            height: 36px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, 0.55);
+            color: var(--ink);
+            font-size: 13px;
             font-weight: 500;
-        }
-
-        .model-selector select {
-            padding: 8px 12px;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 12px;
-            background: var(--bg-card);
-            color: var(--text-primary);
+            font-family: inherit;
             cursor: pointer;
         }
 
-        .model-selector select:hover {
-            border-color: var(--accent-light);
-        }
+        .model-select:hover { background: #fff; }
 
-        .input-wrapper {
-            display: flex;
-            gap: 12px;
-        }
-
-        .input-wrapper textarea {
-            flex: 1;
-            padding: 12px 16px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: var(--bg-card);
-            color: var(--text-primary);
-            font-size: 14px;
-            font-family: inherit;
-            resize: none;
-            max-height: 100px;
-            min-height: 44px;
-            transition: all 0.2s;
-        }
-
-        .input-wrapper textarea:focus {
-            outline: none;
-            border-color: var(--accent-light);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
-        }
+        .composer-tools .grow { flex: 1; }
 
         .send-btn {
-            width: 44px;
-            height: 44px;
-            background: var(--accent);
+            width: 40px;
+            height: 40px;
             border: none;
-            border-radius: 8px;
-            color: white;
+            border-radius: 13px;
+            background: linear-gradient(140deg, var(--accent-2), var(--accent));
+            color: #fff;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            transition: all 0.2s;
-            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 22px -10px rgba(79, 124, 255, 0.9);
+            transition: all 0.2s ease;
         }
 
-        .send-btn:hover:not(:disabled) {
-            background: var(--accent-light);
-            transform: translateY(-2px);
+        .send-btn:hover:not(:disabled) { transform: translateY(-2px); }
+        .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .composer-hint {
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 10px;
         }
 
-        .send-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        /* Sources Panel */
+        /* Sources drawer */
         .sources-panel {
-            width: 340px;
-            background: var(--bg-darker);
-            border-left: 1px solid var(--border);
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            bottom: 14px;
+            width: 330px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            backdrop-filter: blur(26px) saturate(150%);
+            -webkit-backdrop-filter: blur(26px) saturate(150%);
+            box-shadow: var(--panel-shadow);
             display: flex;
             flex-direction: column;
-            transform: translateX(340px);
+            transform: translateX(calc(100% + 20px));
             opacity: 0;
-            transition: all 0.3s ease;
-            z-index: 10;
+            transition: all 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 20;
         }
 
-        .sources-panel.open {
-            transform: translateX(0);
-            opacity: 1;
-        }
+        .sources-panel.open { transform: translateX(0); opacity: 1; }
 
         .sources-header {
-            padding: 16px;
-            border-bottom: 1px solid var(--border);
+            padding: 16px 18px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(79, 124, 255, 0.12);
         }
 
         .sources-header h3 {
             font-size: 14px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .close-btn {
-            background: none;
             border: none;
-            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.55);
+            color: var(--ink-soft);
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 20px;
-            transition: all 0.2s;
+            display: grid;
+            place-items: center;
+            transition: all 0.2s ease;
         }
 
-        .close-btn:hover {
-            color: var(--accent-light);
-        }
+        .close-btn:hover { color: var(--accent); background: #fff; }
 
-        .sources-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 12px;
-        }
+        .sources-list { flex: 1; overflow-y: auto; padding: 14px; }
 
         .source-item {
             padding: 12px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            margin-bottom: 8px;
-            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            transition: all 0.2s ease;
         }
 
         .source-item:hover {
-            border-color: var(--accent-light);
-            background: rgba(20, 184, 166, 0.05);
+            border-color: rgba(79, 124, 255, 0.4);
+            transform: translateY(-1px);
         }
 
         .source-item a {
-            color: var(--accent-light);
+            color: var(--accent);
             text-decoration: none;
             font-size: 13px;
-            font-weight: 500;
-            display: block;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
             margin-bottom: 4px;
             word-break: break-word;
         }
 
-        .source-item a:hover {
-            text-decoration: underline;
-        }
-
-        .source-url {
-            font-size: 11px;
-            color: var(--text-secondary);
-            word-break: break-all;
-        }
+        .source-item a:hover { text-decoration: underline; }
+        .source-url { font-size: 11px; color: var(--ink-faint); word-break: break-all; }
 
         /* Login */
         .login-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.8);
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 1000;
-            backdrop-filter: blur(8px);
+            background: rgba(40, 66, 130, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .login-box {
-            background: var(--bg-card);
-            padding: 40px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            max-width: 420px;
             width: 90%;
+            max-width: 400px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            padding: 34px;
+            border-radius: 26px;
+            box-shadow: var(--panel-shadow);
+            text-align: center;
+        }
+
+        .login-logo {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 18px;
+            border-radius: 18px;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            background: linear-gradient(140deg, var(--accent-2), var(--accent));
+            box-shadow: 0 14px 30px -12px rgba(79, 124, 255, 0.9);
         }
 
         .login-box h1 {
-            font-size: 32px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 26px;
             font-weight: 700;
-            margin-bottom: 12px;
-            background: linear-gradient(135deg, var(--accent-light), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: var(--ink);
+            margin-bottom: 6px;
         }
 
-        .login-box p {
-            color: var(--text-secondary);
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
+        .login-box p { color: var(--ink-soft); font-size: 14px; margin-bottom: 24px; }
 
-        .form-group {
-            margin-bottom: 16px;
-        }
+        .form-group { margin-bottom: 16px; text-align: left; }
 
         .form-group label {
             display: block;
             font-size: 13px;
             font-weight: 500;
             margin-bottom: 8px;
-            color: var(--text-primary);
+            color: var(--ink);
         }
 
         .form-group input {
             width: 100%;
-            padding: 12px 16px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--bg-dark);
-            color: var(--text-primary);
+            padding: 13px 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--ink);
             font-size: 14px;
             font-family: inherit;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
         }
 
         .form-group input:focus {
             outline: none;
-            border-color: var(--accent-light);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
+            border-color: rgba(79, 124, 255, 0.55);
+            box-shadow: 0 0 0 4px var(--accent-soft);
         }
 
         .login-btn {
             width: 100%;
-            padding: 12px;
-            background: var(--accent);
-            color: white;
+            padding: 13px;
             border: none;
-            border-radius: 8px;
+            border-radius: 14px;
+            background: linear-gradient(140deg, var(--accent-2), var(--accent));
+            color: #fff;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            box-shadow: 0 12px 26px -12px rgba(79, 124, 255, 0.9);
+            transition: all 0.2s ease;
         }
 
-        .login-btn:hover {
-            background: var(--accent-light);
+        .login-btn:hover:not(:disabled) { transform: translateY(-1px); }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .app { padding: 8px; gap: 8px; }
+            .rail { width: 56px; padding: 12px 6px; }
+            .rail-btn, .rail-avatar, .rail-logo { width: 38px; height: 38px; }
+            .suggestions { grid-template-columns: 1fr; max-width: 460px; }
+            .user-chip { display: none; }
+            .composer-hint { display: none; }
+            .sources-panel { width: auto; left: 14px; }
+            .message-content { max-width: 100%; }
         }
 
-        .login-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-
-        @media (max-width: 1024px) {
-            .sidebar { display: none; }
-            .message-content { max-width: 85%; }
-            .example-grid { grid-template-columns: 1fr; }
-            .sources-panel {
-                position: fixed;
-                right: 0;
-                top: 0;
-                bottom: 0;
-            }
+        @media (max-width: 560px) {
+            .rail { display: none; }
+            .content { padding: 4px 14px 0; }
+            .composer-dock { padding: 10px 14px 14px; }
         }
     </style>
 </head>
 <body>
     <div class="app">
-        <!-- Sidebar -->
-        <div class="sidebar">
-            <div class="logo">🚀 use.ai</div>
-            <button class="new-btn" onclick="newChat()">+ New Chat</button>
-            <div style="flex: 1;"></div>
-        </div>
-
-        <!-- Main -->
-        <div class="chat-container">
-            <div class="header">
-                <h2>Chat</h2>
-                <div class="user-info">
-                    <span class="user-email" id="userEmailDisplay"></span>
-                    <button class="logout-btn" onclick="logout()">Logout</button>
-                </div>
+        <!-- Icon rail -->
+        <nav class="rail" aria-label="Primary">
+            <div class="rail-logo" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.4 7.7 8 10 4.6-2.3 8-5 8-10V6l-8-4Z" fill="currentColor" opacity="0.9"/><path d="M9 12.5 11 14.5 15.5 10" stroke="#3f63b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
+            <button class="rail-btn active" title="New chat" aria-label="New chat" onclick="newChat()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button class="rail-btn" title="Conversations" aria-label="Conversations">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+            </button>
+            <button class="rail-btn" title="Library" aria-label="Library">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v16H4zM10 4h5v16h-5zM17 6l3 .8-3.5 13.2-3-.8"/></svg>
+            </button>
+            <button class="rail-btn" title="Discover" aria-label="Discover">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+            </button>
+            <div class="rail-spacer"></div>
+            <button class="rail-avatar" id="railAvatar" title="Account" aria-label="Account" onclick="logout()">U</button>
+        </nav>
 
-            <div class="messages-area" id="messagesArea">
-                <div class="hero">
-                    <div class="hero-icon">✨</div>
-                    <h1 class="hero-title">What can I help you with?</h1>
-                    <p class="hero-subtitle">Get instant responses powered by use.ai's advanced AI</p>
-                    <div class="example-grid">
-                        <button class="example-btn" onclick="setPrompt('Explain quantum computing')">Quantum Computing</button>
-                        <button class="example-btn" onclick="setPrompt('Write a poem about AI')">Write Poem</button>
-                        <button class="example-btn" onclick="setPrompt('Best coding practices')">Code Tips</button>
+        <!-- Workspace -->
+        <main class="workspace">
+            <header class="topbar">
+                <div class="topbar-title">
+                    use.ai <span class="badge">Workspace</span>
+                </div>
+                <div class="topbar-right">
+                    <div class="user-chip" id="userChip" style="display:none;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+                        <span id="userEmailDisplay"></span>
+                    </div>
+                    <button class="ghost-btn" onclick="logout()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                        Sign out
+                    </button>
+                </div>
+            </header>
+
+            <div class="content" id="content">
+                <div class="hero" id="hero">
+                    <h1 class="hero-title">Hey, <span class="accent">what's on your mind</span> today?</h1>
+                    <div class="suggestions">
+                        <button class="suggest-card" onclick="setPrompt('Walk me through the causes and key turning points of the Industrial Revolution.')">
+                            <span class="suggest-tag">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z"/></svg>
+                                Learn
+                            </span>
+                            <span class="suggest-text">Walk me through the causes and key turning points of the Industrial Revolution.</span>
+                            <span class="suggest-cta">Explore
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </span>
+                        </button>
+                        <button class="suggest-card" onclick="setPrompt('Review this message and suggest friendlier, more professional wording.')">
+                            <span class="suggest-tag">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                Write
+                            </span>
+                            <span class="suggest-text">Review this message and suggest friendlier, more professional wording.</span>
+                            <span class="suggest-cta">Explore
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </span>
+                        </button>
+                        <button class="suggest-card" onclick="setPrompt('Trim this paragraph down and make it easier to read.')">
+                            <span class="suggest-tag">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
+                                Refine
+                            </span>
+                            <span class="suggest-text">Trim this paragraph down and make it easier to read.</span>
+                            <span class="suggest-cta">Explore
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <div class="input-area">
-                <div class="model-selector">
-                    <label>Model:</label>
-                    <select id="modelSelect">
-                        <option value="Auto">Auto</option>
-                        <option value="Sonnet 5">Sonnet 5</option>
-                        <option value="Fable 5">Fable 5</option>
-                        <option value="GPT-5.6 Terra">GPT-5.6 Terra</option>
-                        <option value="Gemini 3.1 Pro">Gemini 3.1 Pro</option>
-                    </select>
+            <div class="composer-dock">
+                <div class="composer">
+                    <textarea id="promptInput" rows="1" placeholder="Message use.ai or @ mention a tool" onkeydown="handleKeyDown(event)" oninput="autoGrow(this)"></textarea>
+                    <div class="composer-tools">
+                        <button class="tool-btn" title="Attach" aria-label="Attach">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                        <select class="model-select" id="modelSelect" aria-label="Model">
+                            <option value="Auto">Smart</option>
+                            <option value="Sonnet 5">Sonnet 5</option>
+                            <option value="Fable 5">Fable 5</option>
+                            <option value="GPT-5.6 Terra">GPT-5.6 Terra</option>
+                            <option value="Gemini 3.1 Pro">Gemini 3.1 Pro</option>
+                        </select>
+                        <span class="grow"></span>
+                        <button class="tool-btn" title="Voice" aria-label="Voice">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 7v10M16 7v10M4 10v4M20 10v4"/></svg>
+                        </button>
+                        <button class="send-btn" id="sendBtn" onclick="sendPrompt()" aria-label="Send">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                        </button>
+                    </div>
                 </div>
-                <div class="input-wrapper">
-                    <textarea id="promptInput" placeholder="Type your message..." onkeydown="handleKeyDown(event)"></textarea>
-                    <button class="send-btn" id="sendBtn" onclick="sendPrompt()">→</button>
-                </div>
+                <div class="composer-hint">use.ai can make mistakes. Verify important information.</div>
             </div>
-        </div>
 
-        <!-- Sources -->
-        <div class="sources-panel" id="sourcesPanel">
-            <div class="sources-header">
-                <h3>📚 Sources</h3>
-                <button class="close-btn" onclick="closeSources()">✕</button>
-            </div>
-            <div class="sources-list" id="sourcesList"></div>
-        </div>
+            <!-- Sources drawer -->
+            <aside class="sources-panel" id="sourcesPanel" aria-label="Sources">
+                <div class="sources-header">
+                    <h3>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+                        Sources
+                    </h3>
+                    <button class="close-btn" onclick="closeSources()" aria-label="Close sources">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="sources-list" id="sourcesList"></div>
+            </aside>
+        </main>
     </div>
 
     <!-- Login -->
     <div class="login-overlay" id="loginOverlay">
         <div class="login-box">
-            <h1>use.ai</h1>
+            <div class="login-logo" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.4 7.7 8 10 4.6-2.3 8-5 8-10V6l-8-4Z" fill="currentColor" opacity="0.9"/><path d="M9 12.5 11 14.5 15.5 10" stroke="#3f63b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h1>Welcome to use.ai</h1>
             <p>AI Chat powered by use.ai</p>
             <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="emailInput" placeholder="you@example.com" value="demo@gmail.com">
+                <label for="emailInput">Email address</label>
+                <input type="email" id="emailInput" placeholder="you@example.com" value="demo@gmail.com" onkeydown="if(event.key==='Enter')handleLogin()">
             </div>
-            <button class="login-btn" id="loginBtn" onclick="handleLogin()">Sign In</button>
+            <button class="login-btn" id="loginBtn" onclick="handleLogin()">Sign in</button>
         </div>
     </div>
 
@@ -676,6 +910,31 @@
         let messages = [];
         let isLoading = false;
         const API_URL = 'http://localhost:5000';
+
+        function heroMarkup() {
+            return `
+                <div class="hero" id="hero">
+                    <h1 class="hero-title">Hey, <span class="accent">what's on your mind</span> today?</h1>
+                    <div class="suggestions">
+                        <button class="suggest-card" onclick="setPrompt('Walk me through the causes and key turning points of the Industrial Revolution.')">
+                            <span class="suggest-tag">Learn</span>
+                            <span class="suggest-text">Walk me through the causes and key turning points of the Industrial Revolution.</span>
+                            <span class="suggest-cta">Explore &rarr;</span>
+                        </button>
+                        <button class="suggest-card" onclick="setPrompt('Review this message and suggest friendlier, more professional wording.')">
+                            <span class="suggest-tag">Write</span>
+                            <span class="suggest-text">Review this message and suggest friendlier, more professional wording.</span>
+                            <span class="suggest-cta">Explore &rarr;</span>
+                        </button>
+                        <button class="suggest-card" onclick="setPrompt('Trim this paragraph down and make it easier to read.')">
+                            <span class="suggest-tag">Refine</span>
+                            <span class="suggest-text">Trim this paragraph down and make it easier to read.</span>
+                            <span class="suggest-cta">Explore &rarr;</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
 
         async function handleLogin() {
             const email = document.getElementById('emailInput').value.trim();
@@ -693,48 +952,58 @@
                 userEmail = email;
                 document.getElementById('loginOverlay').style.display = 'none';
                 document.getElementById('userEmailDisplay').textContent = email;
+                document.getElementById('userChip').style.display = 'flex';
+                document.getElementById('railAvatar').textContent = (email[0] || 'U').toUpperCase();
                 btn.disabled = false;
-                btn.textContent = 'Sign In';
+                btn.textContent = 'Sign in';
+                document.getElementById('promptInput').focus();
             }, 500);
         }
 
         function logout() {
             isLoggedIn = false;
             messages = [];
+            document.getElementById('userChip').style.display = 'none';
             document.getElementById('loginOverlay').style.display = 'flex';
             newChat();
         }
 
         function newChat() {
             messages = [];
-            document.getElementById('messagesArea').innerHTML = `
-                <div class="hero">
-                    <div class="hero-icon">✨</div>
-                    <h1 class="hero-title">What can I help you with?</h1>
-                    <p class="hero-subtitle">Get instant responses powered by use.ai's advanced AI</p>
-                </div>
-            `;
+            closeSources();
+            document.getElementById('content').innerHTML = heroMarkup();
         }
 
         function setPrompt(text) {
-            document.getElementById('promptInput').value = text;
-            document.getElementById('promptInput').focus();
+            const input = document.getElementById('promptInput');
+            input.value = text;
+            autoGrow(input);
+            input.focus();
+        }
+
+        function autoGrow(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 140) + 'px';
         }
 
         async function sendPrompt() {
             if (!isLoggedIn) return alert('Login first');
 
-            const prompt = document.getElementById('promptInput').value.trim();
+            const input = document.getElementById('promptInput');
+            const prompt = input.value.trim();
             if (!prompt || isLoading) return;
 
             isLoading = true;
             document.getElementById('sendBtn').disabled = true;
 
-            addMessage('user', prompt);
-            document.getElementById('promptInput').value = '';
+            const hero = document.getElementById('hero');
+            if (hero) {
+                document.getElementById('content').innerHTML = '<div class="messages" id="messages"></div>';
+            }
 
-            const hero = document.querySelector('.hero');
-            if (hero) hero.remove();
+            addMessage('user', prompt);
+            input.value = '';
+            autoGrow(input);
 
             const loadingId = Date.now();
             addLoadingMessage(loadingId);
@@ -770,7 +1039,7 @@
         }
 
         function handleKeyDown(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 sendPrompt();
             }
@@ -791,38 +1060,44 @@
             renderMessages();
         }
 
+        const assistantIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2 4 6v6c0 5 3.4 7.7 8 10 4.6-2.3 8-5 8-10V6l-8-4Z" fill="#fff" opacity="0.95"/><path d="M9 12.5 11 14.5 15.5 10" stroke="#3f63b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const userIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>';
+        const clockIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+        const bookIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>';
+
         function renderMessages() {
-            const container = document.getElementById('messagesArea');
+            let container = document.getElementById('messages');
+            if (!container) {
+                document.getElementById('content').innerHTML = '<div class="messages" id="messages"></div>';
+                container = document.getElementById('messages');
+            }
+
             container.innerHTML = messages.map((msg, idx) => {
                 if (msg.role === 'loading') {
                     return `
                         <div class="message-group assistant">
-                            <div class="avatar">🤖</div>
-                            <div style="flex: 1;">
+                            <div class="avatar">${assistantIcon}</div>
+                            <div class="bubble-wrap">
                                 <div class="message-content">
-                                    <div class="loading-dots">
-                                        <span></span>
-                                        <span></span>
-                                        <span></span>
-                                    </div>
+                                    <div class="loading-dots"><span></span><span></span><span></span></div>
                                 </div>
                             </div>
                         </div>
                     `;
                 }
 
-                const avatar = msg.role === 'user' ? '👤' : '🤖';
-                const metaInfo = msg.duration ? `<div class="message-meta">⏱️ ${msg.duration}ms</div>` : '';
-                const sourcesBtn = (msg.sources?.length) ? `
+                const icon = msg.role === 'user' ? userIcon : assistantIcon;
+                const metaInfo = msg.duration ? `<div class="message-meta">${clockIcon} ${msg.duration}ms</div>` : '';
+                const sourcesBtn = (msg.sources && msg.sources.length) ? `
                     <button class="sources-btn" onclick="showSources(${idx})">
-                        📚 Sources (${msg.sources.length})
+                        ${bookIcon} Sources (${msg.sources.length})
                     </button>
                 ` : '';
 
                 return `
                     <div class="message-group ${msg.role}">
-                        <div class="avatar">${avatar}</div>
-                        <div style="flex: 1;">
+                        <div class="avatar">${icon}</div>
+                        <div class="bubble-wrap">
                             <div class="message-content">${escapeHtml(msg.content)}</div>
                             ${metaInfo}
                             ${sourcesBtn}
@@ -831,14 +1106,16 @@
                 `;
             }).join('');
 
-            container.scrollTop = container.scrollHeight;
+            const content = document.getElementById('content');
+            content.scrollTop = content.scrollHeight;
         }
 
         function showSources(idx) {
             const sources = messages[idx].sources || [];
+            const linkIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
             document.getElementById('sourcesList').innerHTML = sources.map(s => `
                 <div class="source-item">
-                    <a href="${escapeHtml(s.url)}" target="_blank">🔗 ${escapeHtml(s.title)}</a>
+                    <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${linkIcon} ${escapeHtml(s.title)}</a>
                     <div class="source-url">${escapeHtml(s.url)}</div>
                 </div>
             `).join('');
@@ -851,7 +1128,7 @@
 
         function escapeHtml(text) {
             const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
-            return text.replace(/[&<>"']/g, m => map[m]);
+            return String(text).replace(/[&<>"']/g, m => map[m]);
         }
     </script>
 </body>
