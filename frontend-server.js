@@ -2,7 +2,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT || process.env.DEV_PORT) || 3000;
+const HOST = '0.0.0.0';
 
 const server = http.createServer((req, res) => {
     // Set CORS headers
@@ -27,7 +28,7 @@ const server = http.createServer((req, res) => {
     }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, HOST, () => {
     console.log('\n' + '='.repeat(60));
     console.log('🌐 FRONTEND SERVER RUNNING');
     console.log('='.repeat(60));
